@@ -27,6 +27,16 @@
       "env": {
         "EXPO_TV": "1"
       }    
+    },
+    "amazon": {
+      "extends": "production",
+      "env": {
+        "EXPO_TV": "1",
+        "APP_STORE": "amazon"
+      },
+      "android": {
+        "buildType": "apk"
+      }
     }
   },
   "submit": {

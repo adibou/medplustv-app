@@ -1,0 +1,63 @@
+name: Build Amazon Appstore APK
+
+# Lancement manuel uniquement (onglet Actions > Run workflow).
+# Produit l'APK Fire TV via EAS (profil `amazon`) et le publie en artefact du run.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: eas-build-amazon
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: EAS build (amazon)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Setup EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build APK
+        run: >
+          eas build
+          --profile amazon
+          --platform android
+          --non-interactive
+          --wait
+          --json > build.json
+
+      - name: Download APK
+        run: |
+          url=$(jq -r '.[0].artifacts.buildUrl' build.json)
+          version=$(jq -r '.[0].appVersion' build.json)
+          code=$(jq -r '.[0].appBuildVersion' build.json)
+          curl -fL "$url" -o "medplustv-amazon-${version}-${code}.apk"
+          echo "APK ${version} (versionCode ${code})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: medplustv-amazon-apk
+          path: medplustv-amazon-*.apk
+          if-no-files-found: error
+          retention-days: 30

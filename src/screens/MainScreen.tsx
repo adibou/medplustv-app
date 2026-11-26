@@ -224,6 +224,16 @@ export default function MainScreen() {
 
     useTVEventHandler((evt) => {
         if (!evt.eventType) return;
+        // Touches média de la télécommande (Fire TV, Android TV) : elles agissent
+        // directement, barre visible ou non — attendu par la revue des stores TV.
+        // `runAction` dédoublonne si la télécommande émet deux events pour un appui.
+        // Ignorées quand le menu est au premier plan (cet écran reste monté dessous).
+        const mediaAction = navigation.isFocused() ? mediaKeyAction(evt.eventType) : null;
+        if (mediaAction) {
+            showOverlay();
+            runAction(mediaAction);
+            return;
+        }
         // Premier appui après auto-hide : on ne fait qu'afficher la barre —
         // aucun bouton n'était focus, donc pas d'action à déclencher.
         if (!overlayVisibleRef.current) {
@@ -245,6 +255,19 @@ export default function MainScreen() {
 
     function handleFocusChange(focused: boolean, action: () => void) {
         focusedAction.current = focused ? action : null;
+    }
+
+    function mediaKeyAction(eventType: string): (() => void) | null {
+        switch (eventType) {
+            case 'playPause': return handlePlayPause;
+            case 'play': return pausedRef.current ? () => resumePlayback(false) : null;
+            case 'pause': return pausedRef.current ? null : pausePlayback;
+            case 'next':
+            case 'fastForward': return handleNext;
+            case 'previous':
+            case 'rewind': return handlePrev;
+            default: return null;
+        }
     }
 
     function setDisplayedSlide(slide: Slide | null) {

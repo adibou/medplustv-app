@@ -115,6 +115,12 @@ src/
 - **Pairing polling** : intervalle 5s, pas de backoff. La cleanup se fait via `AppState` (arrêt du poll quand l'app passe en background). Le dernier email saisi est persisté (`medplustv_pairing_email`) pour préremplir une ré-association.
 - **Le `dissociateDisplay`** extrait le `displayId` en splittant l'apiKey sur `.` (format `{displayId}.{secret}`).
 
+## Stores
+
+- Google Play : profil EAS `production` (AAB).
+- Amazon Appstore / Fire TV : profil EAS `amazon` (APK, `APP_STORE=amazon` lu par `app.config.js`). Procédure, compatibilité (Vega OS exclu) et fiche : `doc/publication-amazon-fire-tv.md`, `store/amazon/`.
+- Toute variante par store passe par `app.config.js` — `app.json` reste la config commune.
+
 ## Git
 
 - Branche principale : `main`. Travail sur `dev`.
